@@ -7,7 +7,7 @@ anything else may change in a patch release.
 
 ## [Unreleased]
 
-## [0.2.0] - 2026-09-22
+## [0.2.0] - 2026-09-29
 
 ### Added
 - `py.typed`, so type checkers in downstream projects see the annotations.
