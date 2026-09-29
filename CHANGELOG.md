@@ -41,9 +41,9 @@ anything else may change in a patch release.
   by whatever the environment happened to have.
 
 ### Changed
-- Release workflow now runs build → TestPyPI → clean install from TestPyPI →
-  PyPI → GitHub release, and refuses to publish when the git tag disagrees
-  with `__version__`.
+- Release workflow now runs build → clean install of the built wheel and a
+  smoke test → PyPI → GitHub release, and refuses to publish when the git tag
+  disagrees with `__version__`.
 - Tests: 14 → 118, coverage 57% → 100% statement and branch, suite runtime
   148s → ~2s (it was loading a real embedding model).
 

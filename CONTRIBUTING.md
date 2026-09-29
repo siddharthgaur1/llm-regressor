@@ -65,18 +65,18 @@ Maintainers only.
    on purpose.
 3. `git tag v0.2.0 && git push --tags`.
 
-The tag triggers build → TestPyPI → a clean install from TestPyPI → PyPI →
-GitHub release. PyPI is only reached if the TestPyPI install actually worked.
+The tag triggers build → a clean install of the built wheel plus a smoke test →
+PyPI → GitHub release. PyPI is only reached if the installed wheel actually
+worked.
 
 ### One-time setup for a new maintainer
 
 The workflow uses [trusted publishing](https://docs.pypi.org/trusted-publishers/),
 so there is no API token in the repo secrets. It needs, once:
 
-- A pending publisher on **PyPI** and on **TestPyPI** for repository
-  `siddharthgaur1/llm-regressor`, workflow `publish.yml`, environments `pypi`
-  and `testpypi` respectively.
-- Those two environments created in **Settings → Environments**.
+- A trusted publisher on **PyPI** for repository
+  `siddharthgaur1/llm-regressor`, workflow `publish.yml`, environment `pypi`.
+- That environment created in **Settings → Environments**.
 - **Settings → Pages** set to "GitHub Actions" for the docs site.
 
 Until that exists, a pushed tag will fail at the publish step. It will not

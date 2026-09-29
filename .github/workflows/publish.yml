@@ -27,55 +27,26 @@ jobs:
           PKG=$(python -c "import re,pathlib; print(re.search(r'__version__ = \"([^\"]+)\"', pathlib.Path('llm_regressor/__init__.py').read_text()).group(1))")
           echo "tag=$TAG package=$PKG"
           test "$TAG" = "$PKG"
+      # A clean install of the built wheel in a fresh venv, outside the source
+      # tree: this is the step that catches a package which builds fine but is
+      # missing a dependency or a data file once installed.
+      - name: Install built wheel and smoke test
+        run: |
+          python -m venv /tmp/smoke
+          /tmp/smoke/bin/pip install dist/*.whl
+          cd "$(mktemp -d)"
+          /tmp/smoke/bin/llm-regressor --help
+          /tmp/smoke/bin/llm-regressor init
+          /tmp/smoke/bin/python -c "import llm_regressor; print(llm_regressor.__version__)"
+          /tmp/smoke/bin/python -c "import importlib.resources as r; assert (r.files('llm_regressor')/'templates'/'report.html').is_file()"
+          /tmp/smoke/bin/python -c "import importlib.resources as r; assert (r.files('llm_regressor')/'py.typed').is_file()"
       - uses: actions/upload-artifact@v4
         with:
           name: dist
           path: dist/
 
-  testpypi:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: testpypi
-      url: https://test.pypi.org/p/llm-regressor
-    permissions:
-      id-token: write  # trusted publishing; no API token stored in the repo
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: dist
-          path: dist/
-      - uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          repository-url: https://test.pypi.org/legacy/
-
-  verify-testpypi:
-    needs: testpypi
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      # A clean install from TestPyPI, not from the local tree: this is the
-      # step that catches a package which builds fine but is missing a
-      # dependency or a data file once installed from an index.
-      # --extra-index-url because TestPyPI does not mirror real dependencies.
-      - name: Install from TestPyPI and smoke test
-        run: |
-          for i in 1 2 3 4 5; do
-            pip install --index-url https://test.pypi.org/simple/ \
-                        --extra-index-url https://pypi.org/simple/ \
-                        "llm-regressor==${GITHUB_REF_NAME#v}" && break
-            echo "not indexed yet, retrying in 20s"; sleep 20
-          done
-          llm-regressor --help
-          llm-regressor init
-          python -c "import llm_regressor; print(llm_regressor.__version__)"
-          python -c "import importlib.resources as r; assert (r.files('llm_regressor')/'templates'/'report.html').is_file()"
-          python -c "import importlib.resources as r; assert (r.files('llm_regressor')/'py.typed').is_file()"
-
   pypi:
-    needs: verify-testpypi
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: pypi
