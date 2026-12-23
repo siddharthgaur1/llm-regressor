@@ -29,7 +29,7 @@ inputs:
     required: false
     default: "true"
   version:
-    description: "PyPI version specifier, e.g. '==0.2.1'. Empty installs the code of the tag this action is pinned to."
+    description: "PyPI version specifier, e.g. '==0.3.0'. Empty installs the code of the tag this action is pinned to."
     required: false
     default: ""
   extras:

@@ -28,7 +28,7 @@ Once published this becomes `pip install llm-regressor[anthropic]`.
 ## Gate a pull request in five lines
 
 ```yaml
-- uses: siddharthgaur1/llm-regressor@v0.2.1
+- uses: siddharthgaur1/llm-regressor@v0.3.0
   with:
     suite: tests/suite.yaml
     baseline: claude-sonnet-5
@@ -90,6 +90,7 @@ More examples in `examples/`.
 | `length_range` | deterministic | response length bounds |
 | `json_valid` | deterministic | response parses as JSON |
 | `starts_with` / `ends_with` | deterministic | prefix/suffix match |
+| `command` | deterministic | your own program judges the response, e.g. by running generated SQL |
 | `no_hallucination` | LLM judge | factual accuracy score, flags if < 0.7 |
 | `tone_match` | LLM judge | tone matches professional/casual/technical |
 | `instruction_following` | LLM judge | did it follow every instruction |

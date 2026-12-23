@@ -3,7 +3,7 @@
 ## Five lines
 
 ```yaml
-- uses: siddharthgaur1/llm-regressor@v0.2.1
+- uses: siddharthgaur1/llm-regressor@v0.3.0
   with:
     suite: tests/suite.yaml
     baseline: claude-sonnet-5
@@ -28,7 +28,7 @@ jobs:
       pull-requests: write   # required for comment-on-pr
     steps:
       - uses: actions/checkout@v4
-      - uses: siddharthgaur1/llm-regressor@v0.2.1
+      - uses: siddharthgaur1/llm-regressor@v0.3.0
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         with:
@@ -43,7 +43,7 @@ uploads the JSON and HTML reports as a build artifact, and then fails the job
 if anything came back CRITICAL.
 
 !!! tip "Pin the tag"
-    `@v0.2.1`, not `@master`. This action runs your prompts against a paid
+    `@v0.3.0`, not `@master`. This action runs your prompts against a paid
     API; you do not want its behaviour changing under you between runs.
 
 ## Inputs
@@ -57,7 +57,7 @@ if anything came back CRITICAL.
 | `candidate-prompt` | — | Candidate system prompt file. |
 | `samples` | `1` | Completions per test. `>1` enables `self_consistency` and costs proportionally more. |
 | `fail-on-regression` | `true` | Set `false` to report without blocking the merge. |
-| `version` | — | Install this version from PyPI instead, e.g. `==0.2.1`. By default the action installs the code of the tag you pinned. |
+| `version` | — | Install this version from PyPI instead, e.g. `==0.3.0`. By default the action installs the code of the tag you pinned. |
 | `extras` | `all` | Extras to install. Narrow this to just your provider to speed up the job. |
 | `python-version` | `3.12` | Python version for the run. |
 | `comment-on-pr` | `true` | Post the summary as a PR comment. |
@@ -77,7 +77,7 @@ Passing neither is a usage error.
 Use these when you want your own handling rather than a hard failure:
 
 ```yaml
-- uses: siddharthgaur1/llm-regressor@v0.2.1
+- uses: siddharthgaur1/llm-regressor@v0.3.0
   id: regressions
   with:
     suite: tests/suite.yaml

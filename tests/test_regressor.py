@@ -44,3 +44,18 @@ def test_report_to_json_and_html(tmp_path):
     assert json_path.exists()
     assert html_path.exists()
     assert "t1" in html_path.read_text(encoding="utf-8")
+
+
+def test_only_new_failures_blocks_only_what_the_change_broke():
+    suite = TestSuite.from_list([
+        {"id": "t1", "input": "capital of France?",
+         "checks": [{"type": "contains", "value": "Paris", "only_new_failures": True}]},
+    ])
+
+    def run(baseline, candidate):
+        report = Regressor(baseline=FakeProvider(baseline), candidate=FakeProvider(candidate)).run(suite)
+        return report.passed, report.regressions[0].severity
+
+    assert run("Paris", "Tokyo") == (False, "CRITICAL")
+    assert run("Tokyo", "Tokyo") == (True, "INFO")
+    assert run("Tokyo", "Paris") == (True, "PASS")
