@@ -16,12 +16,11 @@ When you swap `gpt-4o` for `gpt-4o-mini`, edit a system prompt, or change RAG co
 ## Install
 
 Not on PyPI yet — the release workflow exists but trusted publishing is not
-configured, so the tagged run has not published. Install from source:
+configured, so the tagged run has not published. Install from GitHub:
 
 ```bash
-git clone https://github.com/siddharthgaur1/llm-regressor
-cd llm-regressor
-pip install -e ".[anthropic]"   # or [openai], [litellm], [ollama], [all]
+pip install "llm-regressor[anthropic] @ git+https://github.com/siddharthgaur1/llm-regressor"
+# or [openai], [litellm], [ollama], [all]
 ```
 
 Once published this becomes `pip install llm-regressor[anthropic]`.
@@ -29,7 +28,7 @@ Once published this becomes `pip install llm-regressor[anthropic]`.
 ## Gate a pull request in five lines
 
 ```yaml
-- uses: siddharthgaur1/llm-regressor@v0.1.0
+- uses: siddharthgaur1/llm-regressor@v0.2.1
   with:
     suite: tests/suite.yaml
     baseline: claude-sonnet-5

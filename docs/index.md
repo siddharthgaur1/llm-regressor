@@ -11,7 +11,7 @@ changed. It exits non-zero on a regression, so you can put it in front of a
 merge.
 
 ```bash
-pip install llm-regressor[anthropic]
+pip install "llm-regressor[anthropic] @ git+https://github.com/siddharthgaur1/llm-regressor"
 ```
 
 ![llm-regressor catching a prompt change that broke JSON output](assets/demo.svg)
