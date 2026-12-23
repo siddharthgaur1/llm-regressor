@@ -94,13 +94,19 @@ class Regressor:
                     severity = _max_severity(severity, "WARNING")
                     messages.append(f"{check.type} dropped >20%: baseline {base_score:.2f} -> candidate {cand_score:.2f}")
             else:
-                passed, detail = fn(cand_response, **check.params)
+                context = {"test_id": test.id, "prompt": test.input, "expected": test.expected}
+                passed, detail = fn(cand_response, **context, **check.params)
                 # no_injection_risk lives in the judge registry but takes the deterministic path,
                 # and returns 1.0/0.0 rather than True/False. Normalise so CheckOutcome.passed
                 # is always a bool and serialises to JSON as one.
                 passed = bool(passed)
                 outcomes.append(CheckOutcome(check.type, passed, detail))
-                if not passed:
+                if passed:
+                    continue
+                if check.params.get("only_new_failures") and not fn(base_response, **context, **check.params)[0]:
+                    severity = _max_severity(severity, "INFO")
+                    messages.append(f"{check.type} failed, as it did on the baseline: {detail}")
+                else:
                     severity = _max_severity(severity, "CRITICAL")
                     messages.append(f"{check.type} failed: {detail}")
 

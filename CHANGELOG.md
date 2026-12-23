@@ -7,6 +7,20 @@ anything else may change in a patch release.
 
 ## [Unreleased]
 
+## [0.3.0] - Unreleased
+
+### Added
+- `command` check: a program of your own judges the response, for example by
+  running generated SQL and comparing the rows.
+- `only_new_failures: true` on any deterministic check. A response that already
+  failed on the baseline is reported as INFO and does not block.
+
+### Fixed
+- The GitHub Action failed at its install step for everyone: it installed the
+  package from PyPI, where it has never been published. It now installs the
+  code of the tag it is pinned to. `version` still selects a PyPI release.
+- The install commands in the docs pointed at PyPI too.
+
 ## [0.2.0] - 2026-09-29
 
 ### Added

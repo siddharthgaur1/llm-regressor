@@ -1,4 +1,10 @@
+import shlex
+import sys
+
+import pytest
+
 from llm_regressor.checks.deterministic import (
+    command,
     contains,
     ends_with,
     json_valid,
@@ -38,3 +44,31 @@ def test_starts_ends_with():
     assert starts_with("hello world", "hello")[0] is True
     assert ends_with("hello world", "world")[0] is True
     assert starts_with("hello world", "world")[0] is False
+
+
+def _python(code):
+    return [sys.executable, "-c", code]
+
+
+def test_command_reads_the_response_and_the_test():
+    code = ("import os, sys; ok = sys.stdin.read() == os.environ['LLM_REGRESSOR_EXPECTED'];"
+            "print('noise'); print(os.environ['LLM_REGRESSOR_TEST_ID'], os.environ['LLM_REGRESSOR_INPUT']); sys.exit(not ok)")
+    context = {"test_id": "t1", "prompt": "capital?", "expected": "Zürich"}
+    assert command("Zürich", run=_python(code), **context) == (True, "t1 capital?")
+    assert command("Paris", run=_python(code), **context) == (False, "t1 capital?")
+
+
+def test_command_accepts_a_string():
+    assert command("x", run=f"{shlex.quote(sys.executable)} -c 'raise SystemExit(1)'") == (False, "exit 1")
+
+
+def test_command_timeout_is_a_failure():
+    ok, detail = command("x", run=_python("import time; time.sleep(30)"), timeout=0.5)
+    assert ok is False and "timed out" in detail
+
+
+def test_broken_command_raises():
+    with pytest.raises(RuntimeError, match="exited 3: boom"):
+        command("x", run=_python("import sys; sys.stderr.write('boom'); sys.exit(3)"))
+    with pytest.raises(FileNotFoundError):
+        command("x", run=["no-such-program"])

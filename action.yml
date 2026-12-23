@@ -29,7 +29,7 @@ inputs:
     required: false
     default: "true"
   version:
-    description: "Version specifier for the package, e.g. '==0.1.0'. Empty installs the latest release."
+    description: "PyPI version specifier, e.g. '==0.3.0'. Empty installs the code of the tag this action is pinned to."
     required: false
     default: ""
   extras:
@@ -68,7 +68,17 @@ runs:
 
     - name: Install llm-regressor
       shell: bash
-      run: pip install "llm-regressor[${{ inputs.extras }}]${{ inputs.version }}"
+      env:
+        EXTRAS: ${{ inputs.extras }}
+        VERSION: ${{ inputs.version }}
+      # From the action's own checkout by default, so that the tag in `uses:`
+      # decides which code runs, and the action does not depend on PyPI.
+      run: |
+        if [ -n "$VERSION" ]; then
+          pip install "llm-regressor[$EXTRAS]$VERSION"
+        else
+          pip install "$GITHUB_ACTION_PATH[$EXTRAS]"
+        fi
 
     - name: Run suite
       id: run

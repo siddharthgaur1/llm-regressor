@@ -27,7 +27,7 @@ an authoring error, not a model regression.
 
 ## Deterministic checks
 
-No API call. Run on the candidate response only.
+No API call. Run on the candidate response only, unless `only_new_failures` is set.
 
 | Type | Parameters | Passes when |
 | --- | --- | --- |
@@ -39,6 +39,7 @@ No API call. Run on the candidate response only.
 | `json_valid` | — | the response parses as JSON |
 | `starts_with` | `prefix` | response starts with `prefix` |
 | `ends_with` | `suffix` | response ends with `suffix` |
+| `command` | `run`, `timeout` (60) | your own program exits 0 |
 
 `flags` is the name of a `re` constant, e.g. `IGNORECASE`.
 
@@ -47,6 +48,39 @@ No API call. Run on the candidate response only.
   pattern: "SELECT.*FROM.*ORDER BY.*LIMIT 5"
   flags: IGNORECASE
 ```
+
+### Your own check: `command`
+
+Some answers can only be judged by using them. `command` runs a program once per
+test, with the response on standard input:
+
+```yaml
+- id: total_by_method
+  input: "Total transaction amount by payment method?"
+  expected: "SELECT payment_method, SUM(amount) FROM transactions GROUP BY 1"
+  checks:
+    - type: command
+      run: python eval/check_rows.py
+      only_new_failures: true
+```
+
+- Exit 0 passes and exit 1 fails. Any other status stops the run with an error,
+  so that a broken script is not mistaken for a bad response.
+- The last line it prints appears in the report.
+- `LLM_REGRESSOR_TEST_ID`, `LLM_REGRESSOR_INPUT` and `LLM_REGRESSOR_EXPECTED` hold
+  the test's `id`, `input` and `expected`.
+- It runs without a shell, in the directory where you started llm-regressor.
+- A timeout counts as a failure.
+
+!!! warning "A suite with `command` is code"
+    Only run suites you trust. Your program also receives raw model output, so
+    treat it as untrusted: open the database read-only, for example.
+
+### Ignore what was already broken: `only_new_failures`
+
+Set `only_new_failures: true` on any deterministic check to block only what the
+change broke. If the baseline response fails the same check, the result is INFO
+instead of CRITICAL.
 
 ## Pattern checks
 
