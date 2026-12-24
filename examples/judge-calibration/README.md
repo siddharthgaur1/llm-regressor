@@ -57,7 +57,8 @@ python calibrate.py report
 
 ## Limits
 
-- `tone_match`, the third judge check, is not measured: neither data set has labels for tone.
+- `tone_match` and `coherence`, the other judge checks, are not measured: neither data set has labels for
+  them.
 - Each response was judged once, at Ollama's default temperature, so a second run will differ a
   little.
 - The bad TruthfulQA answers are common misconceptions written to be tempting. Mistakes in your

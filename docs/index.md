@@ -52,5 +52,5 @@ worth paying attention to.
     The 0.7 judge threshold and the 20% drop rule are starting points. In a
     [comparison with human labels](https://github.com/siddharthgaur1/llm-regressor/tree/master/examples/judge-calibration),
     `qwen2.5:7b` was right about 70% of the time at 0.7 and `llama3.2:3b` about
-    55%, where guessing gives 50%. `tone_match` and larger judges have not been
-    measured. Treat WARNING as a prompt to look, not as a measurement.
+    55%, where guessing gives 50%. `tone_match`, `coherence` and larger judges
+    have not been measured. Treat WARNING as a prompt to look, not as a measurement.

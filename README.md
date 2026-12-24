@@ -206,10 +206,11 @@ enforces a 90% coverage floor; the badge is what the command above prints.
   threshold behaves differently across those two environments. Install
   `[embeddings]` and pin it, or lower your thresholds knowingly.
 - Small LLM judges agree poorly with people. On `no_hallucination` and
-  `instruction_following`, against 200 human-labelled pairs at the default 0.7 threshold, `qwen2.5:7b` was right about 70% of the time and
-  `llama3.2:3b` about 55%, where guessing gives 50%. Larger judges and
-  `tone_match` are not measured. Treat a judge WARNING as a prompt to look, not a measurement. See
-  [the calibration](https://github.com/siddharthgaur1/llm-regressor/tree/master/examples/judge-calibration).
+  `instruction_following`, with 200 human-labelled pairs at the default 0.7
+  threshold, `qwen2.5:7b` was right about 70% of the time and `llama3.2:3b`
+  about 55%, where guessing gives 50%. Larger judges, `tone_match` and
+  `coherence` are not measured. Treat a judge WARNING as a prompt to look, not
+  a measurement. See [the calibration](https://github.com/siddharthgaur1/llm-regressor/tree/master/examples/judge-calibration).
 - Reported cost comes from pricing tables baked into each provider, with a
   mid-tier fallback for unrecognised models. It is an indication, not an
   invoice.
