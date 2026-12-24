@@ -14,6 +14,8 @@ anything else may change in a patch release.
   running generated SQL and comparing the rows.
 - `only_new_failures: true` on any deterministic check. A response that already
   failed on the baseline is reported as INFO and does not block.
+- `examples/judge-calibration`: the two judge checks measured against 200
+  human-labelled pairs, with two local models, and a script to test your own judge.
 
 ### Fixed
 - The GitHub Action failed at its install step for everyone: it installed the

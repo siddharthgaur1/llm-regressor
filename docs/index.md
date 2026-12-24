@@ -53,3 +53,7 @@ worth paying attention to.
     have not been tuned against a human-labelled set, and nothing here tells
     you how well an LLM judge agrees with your reviewers. Treat WARNING as a
     prompt to look, not as a measurement.
+
+    Two small local judges have been
+    [measured against human labels](https://github.com/siddharthgaur1/llm-regressor/tree/master/examples/judge-calibration):
+    at 0.7, `qwen2.5:7b` was right about 70% of the time and `llama3.2:3b` about 55%.
