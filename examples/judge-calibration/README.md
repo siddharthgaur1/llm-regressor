@@ -1,7 +1,8 @@
 # How well do the LLM judges agree with people?
 
-The two judge checks give a score from 0 to 1. A score below 0.7 is CRITICAL, and a drop of more
-than 20% is a WARNING. This measures those defaults against answers that people labelled.
+The judge checks give a score from 0 to 1. A score below 0.7 is CRITICAL, and a drop of more
+than 20% is a WARNING. This measures those defaults for `no_hallucination` and
+`instruction_following`, against answers that people labelled.
 
 **With a small local model as judge, not well enough to gate a build.** `qwen2.5:7b` gets about 7 in
 10 right. `llama3.2:3b` is close to guessing. Larger judges are not measured here.
@@ -56,6 +57,7 @@ python calibrate.py report
 
 ## Limits
 
+- `tone_match`, the third judge check, is not measured: neither data set has labels for tone.
 - Each response was judged once, at Ollama's default temperature, so a second run will differ a
   little.
 - The bad TruthfulQA answers are common misconceptions written to be tempting. Mistakes in your
