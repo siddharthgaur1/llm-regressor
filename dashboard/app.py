@@ -53,8 +53,11 @@ def real_rows(report: dict) -> list[dict]:
 
 
 def main() -> None:
-    st.set_page_config(page_title="llm-regressor", layout="wide")
-    st.title("llm-regressor")
+    st.set_page_config(page_title="llm-regressor", page_icon=":material/difference:", layout="wide")
+    st.title("Did the new model get worse?")
+
+    # the theme's teal is bright, so its tags need dark text
+    st.html("<style>[data-baseweb=tag] span { color: #07090C; }</style>")
 
     default_dir = os.environ.get("LLM_REGRESSOR_REPORTS", "reports")
     directory = st.sidebar.text_input("Reports directory", default_dir)
@@ -77,69 +80,71 @@ def main() -> None:
     st.header("Latest run")
     c = latest["counts"]
     cols = st.columns(5)
-    cols[0].metric("Verdict", "PASS" if latest["passed"] else "FAIL")
+    cols[0].metric("Verdict", "Pass" if latest["passed"] else "Fail", border=True)
     for col, sev in zip(cols[1:], SEVERITIES[:4], strict=True):
-        col.metric(sev.title(), c.get(sev, 0))
+        col.metric(sev.title(), c.get(sev, 0), border=True)
     st.caption(f"`{latest['baseline']}` → `{latest['candidate']}`")
 
-    st.header("Trend")
-    trend = pd.DataFrame([
-        {
-            "run": r["_run"],
-            "critical": r["counts"].get("CRITICAL", 0),
-            "warning": r["counts"].get("WARNING", 0),
-            "pass_rate": (
-                sum(1 for x in real_rows(r) if x["severity"] == "PASS") / len(real_rows(r))
-                if real_rows(r) else 0.0
-            ),
-            "avg_latency_ms": r.get("candidate_stats", {}).get("avg_latency_ms", 0),
-            "avg_cost": r.get("candidate_stats", {}).get("avg_cost", 0),
-        }
-        for r in reports
-    ])
+    if len(reports) > 1:  # one run has no trend and no repeats
+        st.header("Trend")
+        trend = pd.DataFrame([
+            {
+                "run": r["_run"],
+                "critical": r["counts"].get("CRITICAL", 0),
+                "warning": r["counts"].get("WARNING", 0),
+                "pass_rate": (
+                    sum(1 for x in real_rows(r) if x["severity"] == "PASS") / len(real_rows(r))
+                    if real_rows(r) else 0.0
+                ),
+                "avg_latency_ms": r.get("candidate_stats", {}).get("avg_latency_ms", 0),
+                "avg_cost": r.get("candidate_stats", {}).get("avg_cost", 0),
+            }
+            for r in reports
+        ])
 
-    left, right = st.columns(2)
-    left.plotly_chart(
-        px.line(trend, x="run", y="pass_rate", markers=True, title="Pass rate"),
-        use_container_width=True,
-    )
-    right.plotly_chart(
-        px.bar(trend, x="run", y=["critical", "warning"], title="Regressions by severity"),
-        use_container_width=True,
-    )
-
-    cost_col, lat_col = st.columns(2)
-    lat_col.plotly_chart(
-        px.line(trend, x="run", y="avg_latency_ms", markers=True, title="Candidate avg latency (ms)"),
-        use_container_width=True,
-    )
-    cost_col.plotly_chart(
-        px.line(trend, x="run", y="avg_cost", markers=True, title="Candidate avg cost ($)"),
-        use_container_width=True,
-    )
-
-    st.header("Repeat offenders")
-    st.caption(
-        "Test IDs that came back CRITICAL in more than one run. A test that "
-        "fails once is a regression; a test that fails across runs is usually "
-        "a bad test or an unstable prompt, and is worth looking at first."
-    )
-    failures: dict[str, int] = {}
-    for r in reports:
-        for row in real_rows(r):
-            if row["severity"] == "CRITICAL":
-                failures[row["test_id"]] = failures.get(row["test_id"], 0) + 1
-    repeats = {k: v for k, v in failures.items() if v > 1}
-    if repeats:
-        st.dataframe(
-            pd.DataFrame(
-                sorted(repeats.items(), key=lambda kv: -kv[1]),
-                columns=["test_id", "runs failed"],
-            ),
+        left, right = st.columns(2)
+        left.plotly_chart(
+            px.line(trend, x="run", y="pass_rate", markers=True, title="Pass rate"),
             use_container_width=True,
         )
-    else:
-        st.success("No test failed in more than one run.")
+        right.plotly_chart(
+            px.bar(trend, x="run", y=["critical", "warning"], title="Regressions by severity",
+                   color_discrete_map={"critical": "#F08A7B", "warning": "#FBBF24"}),
+            use_container_width=True,
+        )
+
+        cost_col, lat_col = st.columns(2)
+        lat_col.plotly_chart(
+            px.line(trend, x="run", y="avg_latency_ms", markers=True, title="Candidate avg latency (ms)"),
+            use_container_width=True,
+        )
+        cost_col.plotly_chart(
+            px.line(trend, x="run", y="avg_cost", markers=True, title="Candidate avg cost ($)"),
+            use_container_width=True,
+        )
+
+        st.header("Repeat offenders")
+        st.caption(
+            "Test IDs that came back CRITICAL in more than one run. A test that "
+            "fails once is a regression; a test that fails across runs is usually "
+            "a bad test or an unstable prompt, and is worth looking at first."
+        )
+        failures: dict[str, int] = {}
+        for r in reports:
+            for row in real_rows(r):
+                if row["severity"] == "CRITICAL":
+                    failures[row["test_id"]] = failures.get(row["test_id"], 0) + 1
+        repeats = {k: v for k, v in failures.items() if v > 1}
+        if repeats:
+            st.dataframe(
+                pd.DataFrame(
+                    sorted(repeats.items(), key=lambda kv: -kv[1]),
+                    columns=["test_id", "runs failed"],
+                ),
+                use_container_width=True,
+            )
+        else:
+            st.success("No test failed in more than one run.")
 
     st.header("Run explorer")
     run_names = [r["_run"] for r in reports]
