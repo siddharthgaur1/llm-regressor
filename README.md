@@ -125,6 +125,10 @@ Exits with code `1` on any CRITICAL regression — wire it into CI to gate merge
 
 ## Dashboard
 
+![Dashboard: the verdict and severity counts of the latest run, with each failing check below](docs/assets/dashboard.png)
+
+<sub>Showing the committed report in `examples/live-ollama`.</sub>
+
 A single run tells you whether this change regressed. A directory of runs tells
 you whether the trend is drifting and which tests fail *repeatedly* — usually a
 bad test or an unstable prompt rather than a real regression.
