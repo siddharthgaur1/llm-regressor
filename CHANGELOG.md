@@ -7,7 +7,7 @@ anything else may change in a patch release.
 
 ## [Unreleased]
 
-## [0.3.0] - Unreleased
+## [0.3.0] - 2026-12-25
 
 ### Added
 - `command` check: a program of your own judges the response, for example by
@@ -19,9 +19,9 @@ anything else may change in a patch release.
 
 ### Fixed
 - The GitHub Action failed at its install step for everyone: it installed the
-  package from PyPI, where it has never been published. It now installs the
+  package from PyPI, where it had never been published. It now installs the
   code of the tag it is pinned to. `version` still selects a PyPI release.
-- The install commands in the docs pointed at PyPI too.
+- First release on PyPI, so `pip install llm-regressor` now works.
 
 ## [0.2.0] - 2026-09-29
 

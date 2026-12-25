@@ -3,27 +3,22 @@
 [![Portfolio](https://img.shields.io/badge/↩-siddharthgaur1-111827?style=flat-square)](https://github.com/siddharthgaur1)
 [![CI](https://github.com/siddharthgaur1/llm-regressor/actions/workflows/ci.yml/badge.svg)](https://github.com/siddharthgaur1/llm-regressor/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)](#results)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/siddharthgaur1/llm-regressor/blob/master/LICENSE)
 
 When you swap `gpt-4o` for `gpt-4o-mini`, edit a system prompt, or change RAG context, **llm-regressor** tells you exactly what broke: factuality, format adherence, tone, latency, cost, hallucination rate. Model-agnostic, drop-in, <10 lines to integrate.
 
 **[Documentation](https://siddharthgaur1.github.io/llm-regressor/)** · [Quickstart](https://siddharthgaur1.github.io/llm-regressor/quickstart/) · [Worked example](https://siddharthgaur1.github.io/llm-regressor/example/) · [Check reference](https://siddharthgaur1.github.io/llm-regressor/configuration/)
 
-![llm-regressor catching a prompt change that broke JSON output](docs/assets/demo.svg)
+![llm-regressor catching a prompt change that broke JSON output](https://raw.githubusercontent.com/siddharthgaur1/llm-regressor/master/docs/assets/demo.svg)
 
 <sub>Real output, not a mockup — regenerate it with `python examples/render_demo_svg.py`.</sub>
 
 ## Install
 
-Not on PyPI yet — the release workflow exists but trusted publishing is not
-configured, so the tagged run has not published. Install from GitHub:
-
 ```bash
-pip install "llm-regressor[anthropic] @ git+https://github.com/siddharthgaur1/llm-regressor"
+pip install "llm-regressor[anthropic]"
 # or [openai], [litellm], [ollama], [all]
 ```
-
-Once published this becomes `pip install llm-regressor[anthropic]`.
 
 ## Gate a pull request in five lines
 
@@ -125,7 +120,7 @@ Exits with code `1` on any CRITICAL regression — wire it into CI to gate merge
 
 ## Dashboard
 
-![Dashboard: the verdict and severity counts of the latest run, with each failing check below](docs/assets/dashboard.png)
+![Dashboard: the verdict and severity counts of the latest run, with each failing check below](https://raw.githubusercontent.com/siddharthgaur1/llm-regressor/master/docs/assets/dashboard.png)
 
 <sub>Showing the committed report in `examples/live-ollama`.</sub>
 
@@ -166,7 +161,7 @@ interface, so swapping baseline/candidate models never touches check logic.
 
 ## Results
 
-**One live-model run is committed:** [`examples/live-ollama/`](examples/live-ollama/)
+**One live-model run is committed:** [`examples/live-ollama/`](https://github.com/siddharthgaur1/llm-regressor/tree/master/examples/live-ollama/)
 — the worked example's prompt change (v1 vs v1 + "Be warm and personable.")
 run through the CLI against `llama3.2` (3B) on local Ollama, CPU only,
 3 tests × 3 samples per side, 2026-09-13. Real `report.json`, `report.html`
@@ -235,4 +230,4 @@ pytest --cov=llm_regressor
 mkdocs serve            # docs at http://localhost:8000
 ```
 
-MIT licensed. See [CONTRIBUTING.md](CONTRIBUTING.md).
+MIT licensed. See [CONTRIBUTING.md](https://github.com/siddharthgaur1/llm-regressor/blob/master/CONTRIBUTING.md).
