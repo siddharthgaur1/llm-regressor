@@ -3,7 +3,7 @@
 ## 1. Install
 
 ```bash
-pip install "llm-regressor[anthropic] @ git+https://github.com/siddharthgaur1/llm-regressor"   # or [openai], [litellm], [ollama], [all]
+pip install "llm-regressor[anthropic]"   # or [openai], [litellm], [ollama], [all]
 ```
 
 The core package has no provider SDK in it. Pick the extra matching the
